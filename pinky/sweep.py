@@ -24,6 +24,12 @@ def related_messages(thread, threads):
     return sorted(found, key=lambda m: m["at"])[-12:]
 
 
+def answered(thread, promise):
+    """The message a promise was replying to, for the page to show beside it."""
+    earlier = [m for m in thread["messages"] if not m["owner"] and m["at"] <= promise["made"]]
+    return {"from": earlier[-1]["from"], "text": " ".join(earlier[-1]["text"].split())[:260]} if earlier else None
+
+
 def subject_for(thread):
     subject = thread["subject"]
     return subject if subject.lower().startswith("re:") else "Re: " + subject
@@ -85,6 +91,8 @@ def sweep(config, gateway, mail, box, ledger, now, woke_by="hand", log=print):
             notes.append(f"could not draft '{p['what']}'")
             log(f"  ! draft: {error}")
 
+    ledger.set_fact("answering", {p["id"]: answered(threads[p["thread_id"]], p)
+                                  for p in ledger.promises() if p["thread_id"] in threads})
     ledger.log_run(now, woke_by, counts, "; ".join(notes))
     return counts
 

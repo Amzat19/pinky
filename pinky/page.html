@@ -32,6 +32,7 @@ h2{font-size:1.15rem;font-weight:750;margin:0 0 8px}
 .kept .quote,.cancelled .quote{text-decoration:line-through;text-decoration-color:var(--safe);color:var(--soft);font-size:1.1rem}
 .vague .quote{font-size:1.1rem;color:var(--soft)}
 .meta{color:var(--soft)}
+.heard{color:var(--soft);border-left:3px solid var(--line);padding-left:12px;margin:6px 0 10px;overflow-wrap:anywhere}
 .draft{background:var(--card);border-radius:4px 14px 14px;padding:16px 18px;margin-top:12px;white-space:pre-wrap}
 .draft mark{background:#ffe08a;padding:0 3px;border-radius:3px}
 .draft .meta{white-space:normal;margin-bottom:8px}
@@ -82,7 +83,9 @@ function when(p,now){
 }
 function knot(p,s){
   const k=el('article','knot '+p.state)
-  k.append(el('div','when',when(p,s.now)),el('div','quote',`“${p.quote}”`),
+  k.append(el('div','when',when(p,s.now)))
+  if(p.heard&&!['kept','cancelled','vague'].includes(p.state))k.append(el('div','heard',`${p.heard.from} wrote: “${p.heard.text}”`))
+  k.append(el('div','quote',`“${p.quote}”`),
     el('div','meta',`To ${p.to.join(' and ')||'someone'}, ${day(p.made)}. ${p.subject||''}`))
   if(p.proof&&['kept','cancelled'].includes(p.state))k.append(el('div','meta',`Closed because of this message: “${p.proof.slice(0,110)}${p.proof.length>110?'…':''}”`))
   if(p.draft&&(p.state==='late'||p.state==='slipping')){

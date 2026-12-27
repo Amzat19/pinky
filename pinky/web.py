@@ -49,11 +49,17 @@ def name_of(address, people):
 def state(config):
     ledger, now = Ledger(config.db), config.now()
     people = ledger.fact("people", {})
+    answering = ledger.fact("answering", {})
+
+    def heard(promise_id):
+        message = answering.get(str(promise_id))
+        return message and {"from": name_of(message["from"], people), "text": message["text"]}
+
     promises = [{
         "id": p["id"], "quote": p["quote"], "what": p["what"], "to": [name_of(a, people) for a in p["to"]],
         "subject": p["subject"], "made": p["made"].isoformat(), "due": p["due"] and p["due"].isoformat(),
         "state": brain.urgency(p, now, config), "proof": p["proof"], "draft": p["draft_body"],
-        "file": p["draft_file"], "drafted_at": p["drafted_at"]} for p in ledger.promises()]
+        "file": p["draft_file"], "heard": heard(p["id"]), "drafted_at": p["drafted_at"]} for p in ledger.promises()]
     return {"now": now.isoformat(), "owner": config.owner_name, "desk": DESK, "promises": promises,
             "runs": ledger.runs(), "proof": ledger.fact("proof")}
 

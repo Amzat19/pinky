@@ -165,3 +165,9 @@ def test_half_done_is_not_done():
     t = {**THREAD, "messages": THREAD["messages"] + [msg(3, "maya@x.to", "Here is page one.", MON + timedelta(days=1))]}
     (p,), _ = check(claim(status="kept", status_message="m3"), claim(), thread=t)
     assert p["status"] == "open"
+
+
+def test_the_page_can_show_what_a_promise_answered():
+    (p,), _ = check(claim())
+    assert sweeping.answered(THREAD, p) == {"from": "dan@y.to", "text": "Can you send the quote? I'll book the van tomorrow."}
+    assert sweeping.answered({"messages": THREAD["messages"][1:]}, p) is None
