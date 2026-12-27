@@ -4,7 +4,7 @@
 attached, before you break your word. It cannot send anything.**
 
 "I'll send that over tomorrow." You meant it. Then tomorrow happened. Pinky lives on a
-[Fly.io Sprite](https://fly.io/sprites), wakes every two hours, and looks for promises that are about to break.
+[Fly.io Sprite](https://fly.io/sprites), wakes every two hours from 07:00 to 21:00, and looks for promises that are about to break.
 
 - A promise due within 24 hours, or already late, gets a draft reply in your mailbox.
 - If you promised a file, Pinky looks for it in Box and attaches it. If nothing clearly fits, it says so and leaves a gap.
@@ -15,8 +15,7 @@ attached, before you break your word. It cannot send anything.**
 
 Built for Fly.io Hack-mas 2026. Everyone in the demo mailbox is invented.
 
-> Status, 27 December 2026: mail, drafts, the send lock and the schedule are running on a Sprite. The Box step is written
-> and unit tested, but has not run against a real Box account yet.
+[Watch the 75-second demo](demo/pinky-demo.mp4). It is a recording of the live page, and every click in it is real.
 
 ## Why it cannot send
 
@@ -72,6 +71,8 @@ Known limits, stated plainly:
 - Both misses on the second set are still there: a half-finished job ("the ladder is there, the paint is not") was marked
   as done, and an undated promise was given a date.
 - A sender can still close a promise by falsely writing that something arrived. The page shows which message closed it.
+- Drafts need reading before you send them. In the last 14 samples, one left a gap although the file was attached, and
+  one said a check was finished, with a gap for the result.
 - A saved draft stays in the mailbox even if you then keep the promise yourself. Deleting it would need a permission
   Pinky is better off without.
 
