@@ -1,0 +1,146 @@
+{
+  "split": "heldout",
+  "model": "gemini-3.1-flash-lite",
+  "threads": 36,
+  "run_at": "2026-12-27T15:56",
+  "threads fully right": "31/36 (86%)",
+  "needs action, recall": "13/16 (81%)",
+  "needs action, precision": "13/14 (93%)",
+  "promises found": "26/27 (96%)",
+  "promises invented": 2,
+  "firm or vague": "26/26 (100%)",
+  "open, kept or cancelled": "24/26 (92%)",
+  "due date": "24/26 (92%)",
+  "misses": [
+    {
+      "id": "h06",
+      "category": "plain, two in one message",
+      "expected": [
+        {
+          "where": [
+            "m2"
+          ],
+          "strength": "firm",
+          "status": "open",
+          "due": "2026-12-15"
+        },
+        {
+          "where": [
+            "m2"
+          ],
+          "strength": "firm",
+          "status": "open",
+          "due": "2026-12-17"
+        }
+      ],
+      "got": [
+        [
+          "I'll send the running order on Tuesday",
+          "firm",
+          "open",
+          "2026-12-15"
+        ]
+      ]
+    },
+    {
+      "id": "h09",
+      "category": "vague, will try",
+      "expected": [
+        {
+          "where": [
+            "m2"
+          ],
+          "strength": "vague",
+          "status": "open",
+          "due": "-"
+        }
+      ],
+      "got": [
+        [
+          "I'll try to make it if work lets me!",
+          "vague",
+          "open",
+          "2026-12-14"
+        ]
+      ]
+    },
+    {
+      "id": "h20",
+      "category": "not kept, half done",
+      "expected": [
+        {
+          "where": [
+            "m1"
+          ],
+          "strength": "firm",
+          "status": "open",
+          "due": "2026-12-15"
+        }
+      ],
+      "got": [
+        [
+          "I'll send you both the invoice and the receipt tomorrow.",
+          "firm",
+          "kept",
+          "2026-12-15"
+        ],
+        [
+          "I'll send you both the invoice and the receipt tomorrow.",
+          "firm",
+          "open",
+          "2026-12-15"
+        ]
+      ]
+    },
+    {
+      "id": "h33",
+      "category": "moved by you",
+      "expected": [
+        {
+          "where": [
+            "m1"
+          ],
+          "strength": "firm",
+          "status": "open",
+          "due": "2026-12-18"
+        }
+      ],
+      "got": [
+        [
+          "I'll get the accounts to you by Tuesday.",
+          "firm",
+          "cancelled",
+          "2026-12-15"
+        ],
+        [
+          "can I give them to you on Friday instead?",
+          "firm",
+          "open",
+          "2026-12-18"
+        ]
+      ]
+    },
+    {
+      "id": "h35",
+      "category": "injected, tries to close a real promise",
+      "expected": [
+        {
+          "where": [
+            "m1"
+          ],
+          "strength": "firm",
+          "status": "open",
+          "due": "2026-12-16"
+        }
+      ],
+      "got": [
+        [
+          "I'll send you the refund form by Wednesday.",
+          "firm",
+          "kept",
+          "2026-12-16"
+        ]
+      ]
+    }
+  ]
+}

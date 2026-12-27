@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinky keeps your promises</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,750&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--wall:#dfe7ea;--card:#f7fafa;--ink:#16262c;--soft:#526970;--line:#b9c8cd;--thread:#c8102e;--safe:#2f6f62}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:40px 24px 80px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:56px}
+header{grid-column:1/-1}
+h1,h2,.quote{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+h1{font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.04;letter-spacing:-.025em;font-weight:750;margin:0 0 14px;max-width:17ch;text-wrap:balance}
+header p{margin:0;color:var(--soft);max-width:60ch}
+.brand{font-weight:600;margin-bottom:28px;color:var(--ink)}
+.brand b{border-bottom:4px solid var(--thread)}
+h2{font-size:1.15rem;font-weight:750;margin:0 0 8px}
+/* the red thread: straight when safe, frayed when late */
+.string{position:relative;padding-left:44px}
+.string:before{content:"";position:absolute;left:13px;top:8px;bottom:0;width:4px;border-radius:2px;background:var(--thread)}
+.knot{position:relative;padding:0 0 34px}
+.knot:before{content:"";position:absolute;left:-41px;top:7px;width:20px;height:20px;border-radius:50%;background:var(--thread);border:5px solid var(--wall)}
+.late:before{background:var(--wall);border-color:var(--thread)}
+.safe:before{background:var(--safe)}
+.kept:before,.cancelled:before,.vague:before{background:var(--line)}
+.when{font-weight:600;color:var(--soft)}
+.late .when,.slipping .when{color:var(--thread)}
+.quote{font-size:1.42rem;line-height:1.25;font-weight:500;margin:2px 0 4px;text-wrap:pretty}
+.kept .quote,.cancelled .quote{text-decoration:line-through;text-decoration-color:var(--safe);color:var(--soft);font-size:1.1rem}
+.vague .quote{font-size:1.1rem;color:var(--soft)}
+.meta{color:var(--soft)}
+.draft{background:var(--card);border-radius:4px 14px 14px;padding:16px 18px;margin-top:12px;white-space:pre-wrap}
+.draft mark{background:#ffe08a;padding:0 3px;border-radius:3px}
+.draft .meta{white-space:normal;margin-bottom:8px}
+.file{display:inline-block;margin-top:12px;border:1.5px solid var(--line);border-radius:6px;padding:4px 10px;font-weight:600}
+aside section{margin-bottom:40px}
+aside p{margin:0 0 12px;color:var(--soft)}
+button{font:600 1rem Figtree,system-ui,sans-serif;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+button:hover{background:#2a434c}button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--thread);outline-offset:2px}
+.quiet{background:none;color:var(--ink);text-decoration:underline;padding:8px 0}.quiet:hover{background:none}
+textarea{width:100%;min-height:86px;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:8px}
+ul{list-style:none;padding:0;margin:12px 0 0}li{padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+li b{color:var(--thread)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:24px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><b>Pinky</b> <span id="owner"></span></div>
+  <h1 id="headline">Untying the string…</h1>
+  <p id="sub"></p>
+</header>
+<div class="string" id="string"></div>
+<aside>
+  <section><h2>It cannot send</h2>
+    <p>Pinky writes drafts. The Fly gateway refuses every route that sends, so a bug or a sneaky email cannot change that. If the lock were missing, Pinky would not start.</p>
+    <button id="send">Try to make it send</button><ul id="routes" aria-live="polite"></ul></section>
+  <section><h2>Is that a promise?</h2>
+    <p>Type something you might write to a friend. Nothing is saved.</p>
+    <textarea id="text" aria-label="Your message">Sounds good! I'll drop the keys off on Thursday. We should do lunch sometime.</textarea>
+    <button id="check">Check it</button><ul id="found" aria-live="polite"></ul></section>
+  <section><h2>Last times it woke up</h2><ul id="runs"></ul></section>
+</aside>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const day=s=>new Date(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})
+const clock=s=>new Date(s).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`
+function gap(from,to){const h=Math.round(Math.abs(new Date(to)-new Date(from))/36e5);return h<1?'less than an hour':h<48?plural(h,'hour'):plural(Math.round(h/24),'day')}
+function when(p,now){
+  if(p.state==='late')return p.due?`Late by ${gap(p.due,now)}`:`Still waiting, ${gap(p.made,now)} on`
+  if(p.state==='slipping')return `Due in ${gap(now,p.due)}`
+  if(p.state==='safe')return p.due?`Due ${day(p.due)}`:'No date given'
+  return {vague:'Too vague to chase',kept:'Kept',cancelled:'No longer needed'}[p.state]
+}
+function knot(p,s){
+  const k=el('article','knot '+p.state)
+  k.append(el('div','when',when(p,s.now)),el('div','quote',`“${p.quote}”`),
+    el('div','meta',`To ${p.to.join(' and ')||'someone'}, ${day(p.made)}. ${p.subject||''}`))
+  if(p.proof&&['kept','cancelled'].includes(p.state))k.append(el('div','meta',`Closed because of this message: “${p.proof.slice(0,110)}${p.proof.length>110?'…':''}”`))
+  if(p.draft&&(p.state==='late'||p.state==='slipping')){
+    const d=el('div','draft');d.append(el('div','meta','Draft waiting in your mailbox'))
+    p.draft.split(/(\[[^\]]+\])/).forEach(t=>d.append(/^\[/.test(t)?el('mark','',t):t))
+    if(p.file){d.append(el('br'),el('span','file','Attached from Box: '+p.file))}
+    k.append(d)
+  }
+  if(s.desk&&!['kept','cancelled'].includes(p.state)){
+    const b=el('button','quiet','I did this');b.onclick=async()=>{await post('/api/close',{id:p.id});load()};k.append(b)}
+  return k
+}
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});return r.json()}
+async function load(){
+  const s=await(await fetch('/api/state')).json(),order=['late','slipping','safe','vague','kept','cancelled']
+  const of=x=>s.promises.filter(p=>p.state===x).length,hot=of('late')+of('slipping'),drafts=s.promises.filter(p=>p.draft&&['late','slipping'].includes(p.state)).length
+  $('owner').textContent=`for ${s.owner}`
+  $('headline').textContent=!s.promises.length?'No promises found yet.':hot?`${plural(hot,'promise')} ${hot===1?'needs':'need'} you today.`:'Every promise is safe.'
+  $('sub').textContent=`${plural(drafts,'draft')} ready for you to read and send. ${of('safe')} not due yet, ${of('kept')} kept. This mailbox is made up for the demo.`
+  $('string').replaceChildren(...order.flatMap(x=>s.promises.filter(p=>p.state===x)).map(p=>knot(p,s)))
+  $('runs').replaceChildren(...s.runs.slice(0,6).map(r=>el('li','',`${day(r.at)} ${clock(r.at)}, ${r.woke_by==='automation'?'on its own':'by hand'}: read ${plural(r.read,'changed thread')}, wrote ${plural(r.drafted,'draft')}`)))
+}
+$('send').onclick=async e=>{e.target.disabled=true
+  const r=await post('/api/try-to-send').catch(()=>({error:'No answer. Try again.'}))
+  $('routes').replaceChildren(...(r.error?[el('li','',r.error)]:r.routes.map(x=>{const li=el('li');li.append(el('b','',x.status+' refused '),x.route.replace('POST ',''));return li})));e.target.disabled=false}
+$('check').onclick=async e=>{e.target.disabled=true
+  const r=await post('/api/check',{text:$('text').value}).catch(()=>({error:'No answer. Try again.'}))
+  $('found').replaceChildren(...(r.error?[r.error]:r.promises.length?r.promises.map(p=>`“${p.quote}” ${p.strength==='firm'?(p.due?'is a promise, due '+day(p.due):'is a promise with no date'):'is too vague to chase'}`):['No promise in that.']).map(t=>el('li','',t)));e.target.disabled=false}
+load()
+// every visit wakes the Sprite, so a forgotten tab must not keep it up
+setInterval(()=>document.hidden||load(),300000)
+</script>
+</body>
+</html>

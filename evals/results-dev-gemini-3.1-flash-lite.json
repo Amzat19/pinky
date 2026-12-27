@@ -1,0 +1,15 @@
+{
+  "split": "dev",
+  "model": "gemini-3.1-flash-lite",
+  "threads": 15,
+  "run_at": "2026-12-27T15:58",
+  "threads fully right": "15/15 (100%)",
+  "needs action, recall": "7/7 (100%)",
+  "needs action, precision": "7/7 (100%)",
+  "promises found": "12/12 (100%)",
+  "promises invented": 0,
+  "firm or vague": "12/12 (100%)",
+  "open, kept or cancelled": "12/12 (100%)",
+  "due date": "12/12 (100%)",
+  "misses": []
+}

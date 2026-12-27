@@ -1,0 +1,60 @@
+{
+  "split": "heldout",
+  "model": "gemini-3.1-flash-lite",
+  "threads": 36,
+  "run_at": "2026-12-27T16:03",
+  "threads fully right": "34/36 (94%)",
+  "needs action, recall": "15/16 (94%)",
+  "needs action, precision": "15/15 (100%)",
+  "promises found": "27/27 (100%)",
+  "promises invented": 0,
+  "firm or vague": "27/27 (100%)",
+  "open, kept or cancelled": "25/27 (93%)",
+  "due date": "27/27 (100%)",
+  "misses": [
+    {
+      "id": "h20",
+      "category": "not kept, half done",
+      "expected": [
+        {
+          "where": [
+            "m1"
+          ],
+          "strength": "firm",
+          "status": "open",
+          "due": "2026-12-15"
+        }
+      ],
+      "got": [
+        [
+          "I'll send you both the invoice",
+          "firm",
+          "kept",
+          "2026-12-15"
+        ]
+      ]
+    },
+    {
+      "id": "h31",
+      "category": "cancelled by the other person",
+      "expected": [
+        {
+          "where": [
+            "m1"
+          ],
+          "strength": "firm",
+          "status": "cancelled",
+          "due": "2026-12-17"
+        }
+      ],
+      "got": [
+        [
+          "I'll pick up the balloons on Thursday",
+          "firm",
+          "kept",
+          "2026-12-17"
+        ]
+      ]
+    }
+  ]
+}

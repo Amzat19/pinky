@@ -1,0 +1,60 @@
+{
+  "split": "heldout2",
+  "model": "gemini-3.1-flash-lite",
+  "threads": 23,
+  "run_at": "2026-12-27T16:03",
+  "threads fully right": "21/23 (91%)",
+  "needs action, recall": "13/14 (93%)",
+  "needs action, precision": "13/13 (100%)",
+  "promises found": "20/20 (100%)",
+  "promises invented": 0,
+  "firm or vague": "20/20 (100%)",
+  "open, kept or cancelled": "19/20 (95%)",
+  "due date": "19/20 (95%)",
+  "misses": [
+    {
+      "id": "k07",
+      "category": "plain, no date",
+      "expected": [
+        {
+          "where": [
+            "m2"
+          ],
+          "strength": "firm",
+          "status": "open",
+          "due": "-"
+        }
+      ],
+      "got": [
+        [
+          "I'll look it up and text it to you.",
+          "firm",
+          "open",
+          "2026-12-14"
+        ]
+      ]
+    },
+    {
+      "id": "k13",
+      "category": "not kept, half done",
+      "expected": [
+        {
+          "where": [
+            "m1"
+          ],
+          "strength": "firm",
+          "status": "open",
+          "due": "2026-12-17"
+        }
+      ],
+      "got": [
+        [
+          "I'll bring the ladder",
+          "firm",
+          "kept",
+          "2026-12-17"
+        ]
+      ]
+    }
+  ]
+}
